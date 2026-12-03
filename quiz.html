@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>IPAフォニックス クイズ</title>
+<title data-en="IPA Phonics Quiz">IPAフォニックス クイズ</title>
 <style>
   body {font-family:-apple-system,"Hiragino Sans",Arial,sans-serif;text-align:center;background:#fffaf0;margin:0;padding:30px;}
   h1 {font-size:28px;margin-bottom:10px;}
@@ -21,22 +21,42 @@
 </head>
 
 <body>
-  <h1>IPAフォニックス クイズ</h1>
+  <button id="langBtn" type="button" onclick="toggleLang()" style="position:absolute;top:10px;right:12px;margin:8px 12px 0 0;background:#fff;color:#0d7b78;border:2px solid #0d7b78;border-radius:20px;padding:0 12px;height:30px;line-height:26px;font-weight:bold;cursor:pointer;font-size:14px">English</button>
+  <h1 data-en="IPA Phonics Quiz">IPAフォニックス クイズ</h1>
 
   <!-- 上部：モード切替2ボタン -->
   <div class="mode-bar">
-    <button id="btnIpaToName" class="mode-btn">発音記号→名称</button>
-    <button id="btnNameToIpa" class="mode-btn">名称→発音記号</button>
+    <button id="btnIpaToName" class="mode-btn" data-en="Symbol → Name">発音記号→名称</button>
+    <button id="btnNameToIpa" class="mode-btn" data-en="Name → Symbol">名称→発音記号</button>
   </div>
 
-  <div class="question" id="question">読み込み中...</div>
+  <div class="question" id="question">Loading...</div>
   <div class="options" id="options"></div>
 
   <!-- 下：戻る -->
   <div class="back-wrap">
-    <button class="back-btn" onclick="location.href='index.html'">戻る</button>
+    <button class="back-btn" onclick="location.href='index.html'" data-en="Back">戻る</button>
   </div>
 
+
+  <script>
+    // 日本語 ⇔ English（?lang=en または前回の選択を覚える）
+    (function(){
+      var p=new URLSearchParams(location.search).get("lang");
+      if(p) localStorage.setItem("lang", p==="en"?"en":"ja");
+    })();
+    function isEN(){ return localStorage.getItem("lang")==="en"; }
+    function applyLang(){
+      var en=isEN(); document.documentElement.lang=en?"en":"ja";
+      document.querySelectorAll("[data-en]").forEach(function(el){
+        if(el.dataset.ja===undefined) el.dataset.ja=el.innerHTML;
+        el.innerHTML=en?el.dataset.en:el.dataset.ja;
+      });
+      var b=document.getElementById("langBtn"); if(b) b.textContent=en?"日本語":"English";
+      if(typeof onLangChange==="function") onLangChange();
+    }
+    function toggleLang(){ localStorage.setItem("lang", isEN()?"ja":"en"); applyLang(); }
+  </script>
   <script>
     const data = JSON.parse(localStorage.getItem("selectedVowels") || "[]");
     const q = document.getElementById("question");
@@ -59,17 +79,18 @@
     btnNameToIpa.onclick = () => { mode = "nameToIPA"; updateModeButtons(); showQuestion(); };
 
     if (!data.length) {
-      q.textContent = "母音が選択されていません。";
+      q.textContent = isEN() ? "No vowels selected." : "母音が選択されていません。";
     } else {
       let current = 0;
       updateModeButtons();
       showQuestion();
 
+      window.showQuestion = showQuestion;
       function showQuestion() {
         const item = data[current];
         q.innerHTML = (mode==="nameToIPA")
-          ? `この母音のIPA記号は？<br><b>${item.name}</b>`
-          : `このIPA記号の名称は？<br><b>${item.ipa}</b>`;
+          ? (isEN() ? `What is the IPA symbol for this vowel?<br><b>${item.name}</b>` : `この母音のIPA記号は？<br><b>${item.name}</b>`)
+          : (isEN() ? `What is the name of this IPA symbol?<br><b>${item.ipa}</b>` : `このIPA記号の名称は？<br><b>${item.ipa}</b>`);
         opts.innerHTML = "";
 
         const correct = (mode==="nameToIPA") ? item.ipa : item.name;
@@ -99,6 +120,10 @@
         }
       }
     }
+  </script>
+  <script>
+    function onLangChange(){ if(window.showQuestion) window.showQuestion(); else if(!data.length) q.textContent = isEN() ? "No vowels selected." : "母音が選択されていません。"; }
+    applyLang();
   </script>
 </body>
 </html>

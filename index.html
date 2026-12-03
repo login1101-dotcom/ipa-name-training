@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IPAフォニックス母音表（PC0.7倍＆スマホ対応版）</title>
+<title data-en="IPA Phonics Vowel Chart">IPAフォニックス母音表（PC0.7倍＆スマホ対応版）</title>
 
 <!-- Google AdSense 認証コード -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8608202416365177"
@@ -51,11 +51,12 @@
 </head>
 
 <body>
-  <h1>苦手な母音を選択し、クイズに進んでください</h1>
-  <h1>IPA-フォニックス母音表</h1>
+  <button id="langBtn" type="button" onclick="toggleLang()" style="align-self:flex-end;margin:8px 12px 0 0;background:#fff;color:#0d7b78;border:2px solid #0d7b78;border-radius:20px;padding:0 12px;height:30px;line-height:26px;font-weight:bold;cursor:pointer;font-size:14px">English</button>
+  <h1 data-en="Select the vowels you find difficult, then go to the quiz">苦手な母音を選択し、クイズに進んでください</h1>
+  <h1 data-en="IPA Phonics Vowel Chart">IPA-フォニックス母音表</h1>
 
   <table>
-    <tr><th></th><th class="header">短母音</th><th class="header">二重母音</th><th class="header">曖昧母音</th></tr>
+    <tr><th></th><th class="header" data-en="Short vowels">短母音</th><th class="header" data-en="Diphthongs">二重母音</th><th class="header" data-en="Schwa">曖昧母音</th></tr>
 
     <!-- A -->
     <tr>
@@ -141,8 +142,27 @@
     </tr>
   </table>
 
-  <button class="next-btn">クイズに進む ▶</button>
+  <button class="next-btn" data-en="Go to quiz ▶">クイズに進む ▶</button>
 
+
+  <script>
+    // 日本語 ⇔ English（?lang=en または前回の選択を覚える）
+    (function(){
+      var p=new URLSearchParams(location.search).get("lang");
+      if(p) localStorage.setItem("lang", p==="en"?"en":"ja");
+    })();
+    function isEN(){ return localStorage.getItem("lang")==="en"; }
+    function applyLang(){
+      var en=isEN(); document.documentElement.lang=en?"en":"ja";
+      document.querySelectorAll("[data-en]").forEach(function(el){
+        if(el.dataset.ja===undefined) el.dataset.ja=el.innerHTML;
+        el.innerHTML=en?el.dataset.en:el.dataset.ja;
+      });
+      var b=document.getElementById("langBtn"); if(b) b.textContent=en?"日本語":"English";
+      if(typeof onLangChange==="function") onLangChange();
+    }
+    function toggleLang(){ localStorage.setItem("lang", isEN()?"ja":"en"); applyLang(); }
+  </script>
   <script>
     const buttons=document.querySelectorAll('.select-btn');
     buttons.forEach(btn=>btn.addEventListener('click',()=>btn.classList.toggle('selected')));
@@ -155,11 +175,12 @@
           selected.push({name,ipa});
         }
       });
-      if(!selected.length){alert("母音を1つ以上選択してください。");return;}
+      if(!selected.length){alert(isEN()?"Please select at least one vowel.":"母音を1つ以上選択してください。");return;}
       localStorage.setItem("selectedVowels",JSON.stringify(selected));
       location.href="quiz.html";
     });
   </script>
+  <script>applyLang();</script>
 </body>
 </html>
 <script>
